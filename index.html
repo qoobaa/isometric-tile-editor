@@ -306,11 +306,11 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
       el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':4,'stroke-linecap':'round'},svg);
     }
     for(let row=0;row<=ROWS;row++) for(let col=0;col<COLS;col++){
-      const type=hEdges[row][col]; if(!type || type===2) continue;
+      const type=hEdges[row][col]; if(!type) continue;
       const y=M+row*CELL; edgeLine(M+col*CELL,y,M+(col+1)*CELL,y,type);
     }
     for(let row=0;row<ROWS;row++) for(let col=0;col<=COLS;col++){
-      const type=vEdges[row][col]; if(!type || type===2) continue;
+      const type=vEdges[row][col]; if(!type) continue;
       const x=M+col*CELL; edgeLine(x,M+row*CELL,x,M+(row+1)*CELL,type);
     }
   }
