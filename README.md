@@ -31,6 +31,6 @@ https://kubakuzma.com/isometric-tile-editor/
 
 Download [`examples/m6-plan.json`](examples/m6-plan.json), open the editor and use **Load JSON**.
 
-This is a 1 m tile approximation of the initial M6 inventory plan: room floors, edge walls, mapped doors and windows. It is a starting point — edit the walls/doors/windows in the editor as needed.
+This is the corrected 1 m tile layout of the initial M6 plan: room floors, edge walls, mapped doors and windows. Edit the walls/doors/windows in the editor as needed.
 
 ![M6 plan imported into the tile editor](examples/m6-plan-preview.png)
