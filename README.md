@@ -16,7 +16,7 @@ Open `index.html` directly in a browser — no server, build step or internet co
 
 ## Live page
 
-https://qoobaa.github.io/isometric-tile-editor/
+https://kubakuzma.com/isometric-tile-editor/
 
 ## Files
 
