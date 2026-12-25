@@ -7,7 +7,8 @@ A standalone, single-file browser editor for building isometric tile maps.
 - 15 × 13 grid of 1 m floor tiles
 - thin walls on tile edges, not full wall tiles
 - floor types: Empty, Floor, Wood, Tile
-- edge tools: Wall, Window, Door, No edge
+- edge tools: Wall, Window, Double window, Door, No edge
+- double windows: two adjacent window edges merge into one wide window with a central mullion
 - **Walls around tile** and **Clear edges**
 - wall thickness 0.08–0.30 m
 - rotate the isometric view 90°

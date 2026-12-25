@@ -87,7 +87,7 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
       <span class="state" id="view-label"></span>
     </div>
     <div class="grid-wrap"><svg id="grid2d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 612"></svg></div>
-    <p class="hint"><strong>Click or drag</strong> to paint. Floor tools fill the 1 m tile. Edge tools (Wall, Window, Door, No edge) paint the nearest edge of the clicked tile; <strong>Walls around tile</strong> puts walls on all four edges. The floor tile still occupies the full 1 m square. Use <strong>Rotate view</strong> to inspect the other wall sides.</p>
+    <p class="hint"><strong>Click or drag</strong> to paint. Floor tools fill the 1 m tile. Edge tools (Wall, Window, Double window, Door, No edge) paint the nearest edge of the clicked tile; <strong>Double window</strong> paints two adjacent window edges. <strong>Walls around tile</strong> puts walls on all four edges. Adjacent window edges render as one wide double window with a central mullion. The floor tile still occupies the full 1 m square. Use <strong>Rotate view</strong> to inspect the other wall sides.</p>
   </section>
   <section class="panel">
     <div class="panel-head"><h2>Isometric preview</h2><span id="iso-status">live · thin edge walls</span></div>
@@ -117,6 +117,7 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     {id:'tile',label:'Tile',kind:'floor',type:'tile',swatch:'#6f9a9c'},
     {id:'wall',label:'Wall edge',kind:'edge',type:1,swatch:'#d6dee6'},
     {id:'window',label:'Window edge',kind:'edge',type:2,swatch:'#7cc4d6'},
+    {id:'doublewindow',label:'Double window',kind:'edge2',type:2,swatch:'#7cc4d6'},
     {id:'door',label:'Door edge',kind:'edge',type:3,swatch:'#c49a6c'},
     {id:'noedge',label:'No edge',kind:'edge',type:0,swatch:'#121920'},
     {id:'wallaround',label:'Walls around tile',kind:'around',type:1,swatch:'#d6dee6'},
@@ -173,7 +174,7 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     if(face==='E') return [iso(x1,y0+m,z0),iso(x1,y1-m,z0),iso(x1,y1-m,z1),iso(x1,y0+m,z1)];
     return [iso(x0,y0+m,z0),iso(x0,y1-m,z0),iso(x0,y1-m,z1),iso(x0,y0+m,z1)];
   }
-  function drawBox(parent,b,type,horizontal,vis){
+  function drawBox(parent,b,type,horizontal,vis,runLen=1){
     const {x0,x1,y0,y1}=b;
     const sides=vis.slice().sort((a,c)=>{
       const pa=facePoints(a,x0,y0,x1,y1,0,WALL_H), pc=facePoints(c,x0,y0,x1,y1,0,WALL_H);
@@ -192,6 +193,14 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
         if(type===2){
           const gp=edgeOpeningPoints(visibleLong,x0,y0,x1,y1,z0+0.03,z1-0.03);
           el('path',{d:polyD(gp),fill:'#7cc4d6','fill-opacity':.6,stroke:'#e6f3f8','stroke-width':.9},parent);
+          if(runLen>1){
+            for(let i=1;i<runLen;i++){
+              let p0,p1;
+              if(horizontal){ const xx=x0+i, yy=visibleLong==='N'?y1:y0; p0=iso(xx,yy,z0+0.03); p1=iso(xx,yy,z1-0.03); }
+              else { const yy=y0+i, xx=visibleLong==='E'?x1:x0; p0=iso(xx,yy,z0+0.03); p1=iso(xx,yy,z1-0.03); }
+              el('line',{x1:f(p0[0]),y1:f(p0[1]),x2:f(p1[0]),y2:f(p1[1]),stroke:'#e6f3f8','stroke-width':1.3},parent);
+            }
+          }
         } else {
           const dp=edgeOpeningPoints(visibleLong,x0,y0,x1,y1,0.02,z1-0.03);
           el('path',{d:polyD(dp),fill:'#b08968',stroke:'#5a3f2a','stroke-width':.9},parent);
@@ -218,6 +227,25 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     for(let y=BASE_Y;y<=BASE_Y+ROWS;y++){ const p=iso(BASE_X,y,0), q=iso(BASE_X+COLS,y,0); gd+='M '+f(p[0])+','+f(p[1])+' L '+f(q[0])+','+f(q[1])+' '; }
     el('path',{d:gd,fill:'none',stroke:'#7f93a8','stroke-opacity':.18,'stroke-width':1},svg);
     const vis=visibleSides();
+    const windowRuns=[];
+    for(let row=0;row<=ROWS;row++){
+      let col=0;
+      while(col<COLS){
+        if(hEdges[row][col]===2){
+          const start=col; while(col<COLS && hEdges[row][col]===2) col++;
+          windowRuns.push({orientation:'h',row,col:start,len:col-start});
+        } else col++;
+      }
+    }
+    for(let col=0;col<=COLS;col++){
+      let row=0;
+      while(row<ROWS){
+        if(vEdges[row][col]===2){
+          const start=row; while(row<ROWS && vEdges[row][col]===2) row++;
+          windowRuns.push({orientation:'v',row:start,col,len:row-start});
+        } else row++;
+      }
+    }
     const objs=[];
     for(let row=0;row<ROWS;row++) for(let col=0;col<COLS;col++){
       const c=cells[row][col]; if(c.type==='empty') continue;
@@ -225,22 +253,33 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
       objs.push({kind:'floor',depth:iso(xc,yc,0)[1],b,type:c.type});
     }
     for(let row=0;row<=ROWS;row++) for(let col=0;col<COLS;col++){
-      const type=hEdges[row][col]; if(!type) continue;
+      const type=hEdges[row][col]; if(!type || type===2) continue;
       const y=BASE_Y+ROWS-row, x0=BASE_X+col, x1=x0+1;
       const b={x0,x1,y0:y-edgeT/2,y1:y+edgeT/2};
       objs.push({kind:'wall',depth:iso((x0+x1)/2,y,0)[1],b,type,horizontal:true});
     }
     for(let row=0;row<ROWS;row++) for(let col=0;col<=COLS;col++){
-      const type=vEdges[row][col]; if(!type) continue;
+      const type=vEdges[row][col]; if(!type || type===2) continue;
       const x=BASE_X+col, y1=BASE_Y+ROWS-row, y0=y1-1;
       const b={x0:x-edgeT/2,x1:x+edgeT/2,y0,y1};
       objs.push({kind:'wall',depth:iso(x,(y0+y1)/2,0)[1],b,type,horizontal:false});
+    }
+    for(const run of windowRuns){
+      if(run.orientation==='h'){
+        const y=BASE_Y+ROWS-run.row, x0=BASE_X+run.col, x1=x0+run.len;
+        const b={x0,x1,y0:y-edgeT/2,y1:y+edgeT/2};
+        objs.push({kind:'wall',depth:iso((x0+x1)/2,y,0)[1],b,type:2,horizontal:true,runLen:run.len});
+      } else {
+        const x=BASE_X+run.col, y1=BASE_Y+ROWS-run.row, y0=y1-run.len;
+        const b={x0:x-edgeT/2,x1:x+edgeT/2,y0,y1};
+        objs.push({kind:'wall',depth:iso(x,(y0+y1)/2,0)[1],b,type:2,horizontal:false,runLen:run.len});
+      }
     }
     objs.sort((a,b)=>a.depth-b.depth);
     const g=el('g',{},svg);
     for(const o of objs){
       if(o.kind==='floor') el('path',{d:diamondD(o.b.x0,o.b.y0,o.b.x1,o.b.y1,0),fill:FLOORS[o.type].fill,stroke:'#0e141b','stroke-width':.8},g);
-      else drawBox(g,o.b,o.type,o.horizontal,vis);
+      else drawBox(g,o.b,o.type,o.horizontal,vis,o.runLen||1);
     }
     el('rect',{x:0,y:0,width:1440,height:900,fill:'url(#vig)','pointer-events':'none'},svg);
   }
@@ -267,11 +306,11 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
       el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':4,'stroke-linecap':'round'},svg);
     }
     for(let row=0;row<=ROWS;row++) for(let col=0;col<COLS;col++){
-      const type=hEdges[row][col]; if(!type) continue;
+      const type=hEdges[row][col]; if(!type || type===2) continue;
       const y=M+row*CELL; edgeLine(M+col*CELL,y,M+(col+1)*CELL,y,type);
     }
     for(let row=0;row<ROWS;row++) for(let col=0;col<=COLS;col++){
-      const type=vEdges[row][col]; if(!type) continue;
+      const type=vEdges[row][col]; if(!type || type===2) continue;
       const x=M+col*CELL; edgeLine(x,M+row*CELL,x,M+(row+1)*CELL,type);
     }
   }
@@ -318,6 +357,20 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
       if(d==='W') return setEdge('v',row,col,tool.type);
       return setEdge('v',row,col+1,tool.type);
     }
+    if(tool.kind==='edge2'){
+      const d=[['N',ly],['E',44-lx],['S',44-ly],['W',lx]].sort((a,b)=>a[1]-b[1])[0][0];
+      let ch=false;
+      if(d==='N'||d==='S'){
+        const er=d==='N'?row:row+1, c2=col+1<COLS?col+1:col-1;
+        ch=setEdge('h',er,col,2)||ch;
+        if(c2>=0) ch=setEdge('h',er,c2,2)||ch;
+      } else {
+        const ec=d==='W'?col:col+1, r2=row+1<ROWS?row+1:row-1;
+        ch=setEdge('v',row,ec,2)||ch;
+        if(r2>=0) ch=setEdge('v',r2,ec,2)||ch;
+      }
+      return ch;
+    }
     if(tool.kind==='around'){
       let ch=false;
       ch=setEdge('h',row,col,tool.type)||ch;
@@ -355,7 +408,7 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     for(let r=5;r<=8;r++) for(let c=5;c<=9;c++) cells[r][c].type='wood';
     for(let c=5;c<=9;c++){ hEdges[5][c]=1; hEdges[9][c]=1; }
     for(let r=5;r<=8;r++){ vEdges[r][5]=1; vEdges[r][10]=1; }
-    hEdges[5][7]=2; vEdges[6][10]=2; hEdges[9][7]=3; vEdges[7][5]=3;
+    hEdges[5][6]=2; hEdges[5][7]=2; vEdges[6][10]=2; hEdges[9][7]=3; vEdges[7][5]=3;
     renderAll(); toast('Demo loaded');
   });
   // save / load
