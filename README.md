@@ -25,3 +25,12 @@ https://kubakuzma.com/isometric-tile-editor/
 - `index.html` — the complete editor (HTML + CSS + JavaScript, no external dependencies).
 - `preview.png` — screenshot of the editor.
 - `.nojekyll` — keeps GitHub Pages from running Jekyll.
+
+
+## Example import: initial M6 plan
+
+Download [`examples/m6-plan.json`](examples/m6-plan.json), open the editor and use **Load JSON**.
+
+This is a 1 m tile approximation of the initial M6 inventory plan: room floors, edge walls, mapped doors and windows. It is a starting point — edit the walls/doors/windows in the editor as needed.
+
+![M6 plan imported into the tile editor](examples/m6-plan-preview.png)
