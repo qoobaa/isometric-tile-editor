@@ -1,5 +1,7 @@
 # Isometric tile map editor
 
+![Isometric tile map editor](preview.png)
+
 A standalone, single-file browser editor for building isometric tile maps.
 
 - 15 × 13 grid of 1 m floor tiles
