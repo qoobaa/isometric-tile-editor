@@ -1,6 +1,6 @@
 # Isometric tile map editor
 
-A bright, city-builder-inspired isometric tile editor: grassy base, cream walls with terracotta tops, a sky background with sun and clouds, and warm cream panels.
+A multi-style isometric tile editor with City Builder, Sims, Fallout, Modern, Medieval, Cyberpunk, Blueprint and Winter presets.
 
 ![Isometric tile map editor](preview.png)
 
@@ -76,7 +76,11 @@ Use the **Style** picker in the header before exporting. Each preset changes the
 - **Sims** — soft pastel sky, cream walls, mint tops, white frames
 - **Fallout** — dark olive/rust, muted floors, warm amber accents
 - **Modern** — dark slate, teal glass, light grey wall tops
+- **Medieval** — mossy ground, stone walls, timber tops, parchment sky
+- **Cyberpunk** — dark violet, neon cyan and magenta, glowing accents
+- **Blueprint** — deep blueprint blue, cyan and white linework
+- **Winter** — snow base, ice-blue roofs, pale sky, white walls
 
-![City Builder, Sims, Fallout and Modern styles](styles.png)
+![Eight tile-editor styles](styles.png)
 
 The selected style is stored in JSON as `style` and is used by the SVG and PNG exports. Loading a JSON that contains a style restores it; JSON without a `style` keeps the current selection.

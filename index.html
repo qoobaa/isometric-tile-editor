@@ -55,6 +55,54 @@ body[data-style="modern"]{
   --input-bg:#0d141b; --toast-bg:#1b2632; --toast-text:#e6edf3;
   color-scheme:dark;
 }
+body[data-style="medieval"]{
+  --bg:#e6d8b8; --panel:#f7edd6; --panel2:#efe1c3; --line:#a88b5e;
+  --text:#3a2e20; --muted:#7f6a4d; --accent:#8a5a2b; --accent2:#5e7f4e;
+  --body-bg:radial-gradient(1100px 600px at 25% 0%,#f7edd6 0%,#e6d8b8 60%,#cbb68a 100%);
+  --button-bg:#f7edd6; --button-hover-bg:#fff6e4; --button-hover-border:#c79a62;
+  --primary-text:#fff; --primary-border:#c79a62; --primary-hover-bg:#6f4622;
+  --panel-shadow:0 18px 45px rgba(80,60,30,.25);
+  --grid-wrap-bg:#e8ddc2; --iso-wrap-bg:#e6d8b8;
+  --tile-btn-bg:#f7edd6; --tile-btn-hover-bg:#fff6e4; --tile-btn-active-bg:#f1dfb9; --tile-btn-active-text:#6f4622;
+  --input-bg:#f7edd6; --toast-bg:#4d3520; --toast-text:#fff;
+  color-scheme:light;
+}
+body[data-style="cyberpunk"]{
+  --bg:#120b26; --panel:#1b1430; --panel2:#241a3d; --line:#3a2d5a;
+  --text:#f0e6ff; --muted:#a79ac7; --accent:#00e5ff; --accent2:#ff4fd8;
+  --body-bg:radial-gradient(1100px 600px at 25% 0%,#2a1245 0%,#120b26 62%,#07040f 100%);
+  --button-bg:#1b1430; --button-hover-bg:#2a1e47; --button-hover-border:#7b5cff;
+  --primary-text:#05040c; --primary-border:#66f3ff; --primary-hover-bg:#66f3ff;
+  --panel-shadow:0 18px 45px rgba(0,0,0,.5);
+  --grid-wrap-bg:#0b0814; --iso-wrap-bg:#07040f;
+  --tile-btn-bg:#1b1430; --tile-btn-hover-bg:#2a1e47; --tile-btn-active-bg:#2e1b4a; --tile-btn-active-text:#00e5ff;
+  --input-bg:#140d24; --toast-bg:#2a1245; --toast-text:#f0e6ff;
+  color-scheme:dark;
+}
+body[data-style="blueprint"]{
+  --bg:#0b2845; --panel:#0f3356; --panel2:#143d63; --line:#2b5a84;
+  --text:#e8f7ff; --muted:#8fb7d6; --accent:#7fe6ff; --accent2:#e8f7ff;
+  --body-bg:radial-gradient(1100px 600px at 25% 0%,#143d63 0%,#0b2845 62%,#061a2d 100%);
+  --button-bg:#0f3356; --button-hover-bg:#1a4a75; --button-hover-border:#7fe6ff;
+  --primary-text:#071c31; --primary-border:#b5f0ff; --primary-hover-bg:#b5f0ff;
+  --panel-shadow:0 18px 45px rgba(0,0,0,.45);
+  --grid-wrap-bg:#0d2b49; --iso-wrap-bg:#0b2845;
+  --tile-btn-bg:#0f3356; --tile-btn-hover-bg:#1a4a75; --tile-btn-active-bg:#184a72; --tile-btn-active-text:#7fe6ff;
+  --input-bg:#0d2b49; --toast-bg:#0f3356; --toast-text:#e8f7ff;
+  color-scheme:dark;
+}
+body[data-style="winter"]{
+  --bg:#cfe6f5; --panel:#f9fdff; --panel2:#edf7fc; --line:#a9c9da;
+  --text:#2f4657; --muted:#6f8fa5; --accent:#3d9bc5; --accent2:#e8a15c;
+  --body-bg:radial-gradient(1100px 600px at 25% 0%,#f0faff 0%,#cfe6f5 60%,#a9d1e8 100%);
+  --button-bg:#f9fdff; --button-hover-bg:#e8f6ff; --button-hover-border:#7fc7f5;
+  --primary-text:#fff; --primary-border:#7fc7f5; --primary-hover-bg:#2e7fa4;
+  --panel-shadow:0 18px 45px rgba(60,100,120,.2);
+  --grid-wrap-bg:#edf7fc; --iso-wrap-bg:#cfe6f5;
+  --tile-btn-bg:#f9fdff; --tile-btn-hover-bg:#e8f6ff; --tile-btn-active-bg:#dff1fb; --tile-btn-active-text:#2e7fa4;
+  --input-bg:#f9fdff; --toast-bg:#2e7fa4; --toast-text:#fff;
+  color-scheme:light;
+}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--body-bg);color:var(--text);font-family:Verdana,Tahoma,"Trebuchet MS",-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 button,input{font:inherit}
@@ -113,7 +161,7 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     <h1>Isometric tile <em>editor</em></h1>
   </div>
   <div class="actions">
-    <label class="style-select">Style <select id="style-picker" aria-label="Visual style"><option value="city">City Builder</option><option value="sims">Sims</option><option value="fallout">Fallout</option><option value="modern">Modern</option></select></label>
+    <label class="style-select">Style <select id="style-picker" aria-label="Visual style"><option value="city">City Builder</option><option value="sims">Sims</option><option value="fallout">Fallout</option><option value="modern">Modern</option><option value="medieval">Medieval</option><option value="cyberpunk">Cyberpunk</option><option value="blueprint">Blueprint</option><option value="winter">Winter</option></select></label>
     <button type="button" id="undo" disabled>Undo</button>
     <button type="button" id="load-demo">Load demo</button>
     <button type="button" id="fill-floor">Fill empty → floor</button>
@@ -201,7 +249,11 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     city:{scene:{empty:'#7cc36a',floor:'#e8d9b8',wood:'#c98f55',tile:'#5fc2c9',baseA:'#7cc36a',baseB:'#72b95f',baseStroke:'#5a9a4b',grid:'#f3f7c9',gridOpacity:.25,wallSide:'#e8d9b8',wallTop:'#d9774a',outline:'#5a3a22',windowGlass:'#7cc4d6',windowFrame:'#e6f3f8',windowOverlay:'#a8e3ee',doorLeaf:'#e08a4a',doorFrame:'#ffd166',edgeWall:'#d9774a',edgeWindow:'#7cc4d6',edgeDoor:'#f08a3c',noEdge:'#c7b68d',sky1:'#7fc7f5',sky2:'#bfe8ff',sky3:'#fff1c9',sun:true,clouds:true,sunColor:'#ffe58a',vignette:.22,grid2dBg:'#fffdf3',cellStroke:'#8fbf7a',woodPattern:'#a56e3a',tilePattern:'#3a9aa1',edgeOutline:'#5a3a22',floorOutline:'#5a3a22'}},
     sims:{scene:{empty:'#8fd17b',floor:'#f4e6c9',wood:'#d7a46c',tile:'#9ad6d2',baseA:'#8fd17b',baseB:'#7fc76b',baseStroke:'#5fa64b',grid:'#ffffff',gridOpacity:.28,wallSide:'#fff7e6',wallTop:'#6bbfa5',outline:'#4a5a55',windowGlass:'#9ee4ff',windowFrame:'#ffffff',windowOverlay:'#c5efff',doorLeaf:'#e8b26b',doorFrame:'#ffffff',edgeWall:'#6bbfa5',edgeWindow:'#59b9d9',edgeDoor:'#e8a15c',noEdge:'#d8cbb5',sky1:'#a8dfff',sky2:'#e9f6ff',sky3:'#fff2e6',sun:true,clouds:true,sunColor:'#fff2b0',vignette:.18,grid2dBg:'#fffdf7',cellStroke:'#b8d8b0',woodPattern:'#b98653',tilePattern:'#6caeab',edgeOutline:'#4a5a55',floorOutline:'#4a5a55'}},
     fallout:{scene:{empty:'#20241b',floor:'#7a7466',wood:'#8a6a42',tile:'#4e6a72',baseA:'#20241b',baseB:'#2a2f22',baseStroke:'#161a12',grid:'#c9b377',gridOpacity:.18,wallSide:'#4a3829',wallTop:'#b8a06a',outline:'#0b0906',windowGlass:'#79c7d8',windowFrame:'#e8d9a8',windowOverlay:'#9bd6df',doorLeaf:'#7a5c34',doorFrame:'#d6b24a',edgeWall:'#b8a06a',edgeWindow:'#79c7d8',edgeDoor:'#d6b24a',noEdge:'#5a5a4a',sky1:'#1a1f15',sky2:'#0b0d09',sky3:'#070805',sun:false,clouds:false,sunColor:'#ffe58a',vignette:.45,grid2dBg:'#0b0d09',cellStroke:'#2b311f',woodPattern:'#5d4527',tilePattern:'#36545a',edgeOutline:'#0b0906',floorOutline:'#0b0906'}},
-    modern:{scene:{empty:'#121920',floor:'#8e99a5',wood:'#b08968',tile:'#6f9a9c',baseA:'#1b232d',baseB:'#202a36',baseStroke:'#111820',grid:'#7f93a8',gridOpacity:.18,wallSide:'#3b4652',wallTop:'#d6dee6',outline:'#0e141b',windowGlass:'#7cc4d6',windowFrame:'#e6f3f8',windowOverlay:'#a8e3ee',doorLeaf:'#c49a6b',doorFrame:'#ffd166',edgeWall:'#d6dee6',edgeWindow:'#7cc4d6',edgeDoor:'#c49a6c',noEdge:'#3a4c5c',sky1:'#0e141b',sky2:'#0e141b',sky3:'#0e141b',sun:false,clouds:false,sunColor:'#ffe58a',vignette:.45,grid2dBg:'#0b1117',cellStroke:'#2a3644',woodPattern:'#8a6a4f',tilePattern:'#4e7a7c',edgeOutline:'#0e141b',floorOutline:'#0e141b'}}
+    modern:{scene:{empty:'#121920',floor:'#8e99a5',wood:'#b08968',tile:'#6f9a9c',baseA:'#1b232d',baseB:'#202a36',baseStroke:'#111820',grid:'#7f93a8',gridOpacity:.18,wallSide:'#3b4652',wallTop:'#d6dee6',outline:'#0e141b',windowGlass:'#7cc4d6',windowFrame:'#e6f3f8',windowOverlay:'#a8e3ee',doorLeaf:'#c49a6b',doorFrame:'#ffd166',edgeWall:'#d6dee6',edgeWindow:'#7cc4d6',edgeDoor:'#c49a6c',noEdge:'#3a4c5c',sky1:'#0e141b',sky2:'#0e141b',sky3:'#0e141b',sun:false,clouds:false,sunColor:'#ffe58a',vignette:.45,grid2dBg:'#0b1117',cellStroke:'#2a3644',woodPattern:'#8a6a4f',tilePattern:'#4e7a7c',edgeOutline:'#0e141b',floorOutline:'#0e141b'}},
+    medieval:{scene:{empty:'#6f8f4f',floor:'#b8a98c',wood:'#9a6b3f',tile:'#7a8c86',baseA:'#6f8f4f',baseB:'#648546',baseStroke:'#4a6335',grid:'#d9cba5',gridOpacity:.2,wallSide:'#cfc2a4',wallTop:'#7a4a2b',outline:'#2e2117',windowGlass:'#a7c9c7',windowFrame:'#e7d6a8',windowOverlay:'#c5e3df',doorLeaf:'#8a5a2b',doorFrame:'#e0b04a',edgeWall:'#7a4a2b',edgeWindow:'#7fb7b7',edgeDoor:'#e0b04a',noEdge:'#7a6b52',sky1:'#d8c7a1',sky2:'#efe3c2',sky3:'#f8edd2',sun:true,clouds:true,sunColor:'#fff0c2',vignette:.25,grid2dBg:'#efe6cf',cellStroke:'#8f8a6a',woodPattern:'#6f4a27',tilePattern:'#4e6460',edgeOutline:'#2e2117',floorOutline:'#2e2117'}},
+    cyberpunk:{scene:{empty:'#161326',floor:'#2c2a44',wood:'#5a3a56',tile:'#1f4a5a',baseA:'#161326',baseB:'#1c1830',baseStroke:'#0b0a15',grid:'#7b5cff',gridOpacity:.22,wallSide:'#2a2540',wallTop:'#00d9ff',outline:'#05040c',windowGlass:'#00e5ff',windowFrame:'#ff4fd8',windowOverlay:'#66f3ff',doorLeaf:'#ff4fd8',doorFrame:'#f9f871',edgeWall:'#00d9ff',edgeWindow:'#00e5ff',edgeDoor:'#ff4fd8',noEdge:'#5a547a',sky1:'#120b26',sky2:'#1b0f33',sky3:'#2a1245',sun:false,clouds:false,sunColor:'#ffe58a',vignette:.5,grid2dBg:'#0b0814',cellStroke:'#3a2d5a',woodPattern:'#8b4f7a',tilePattern:'#2d7f9c',edgeOutline:'#05040c',floorOutline:'#05040c'}},
+    blueprint:{scene:{empty:'#163e6b',floor:'#2a6a9e',wood:'#3b7fb5',tile:'#2d7fa3',baseA:'#163e6b',baseB:'#184674',baseStroke:'#0e2e52',grid:'#8bd3ff',gridOpacity:.25,wallSide:'#245b8c',wallTop:'#e8f7ff',outline:'#0c2644',windowGlass:'#7fe6ff',windowFrame:'#e8f7ff',windowOverlay:'#b5f0ff',doorLeaf:'#9ad7ff',doorFrame:'#ffffff',edgeWall:'#e8f7ff',edgeWindow:'#7fe6ff',edgeDoor:'#ffffff',noEdge:'#4a7ba6',sky1:'#0b2845',sky2:'#0f3356',sky3:'#163e6b',sun:false,clouds:false,sunColor:'#ffe58a',vignette:.3,grid2dBg:'#0d2b49',cellStroke:'#4a7ba6',woodPattern:'#5a97c4',tilePattern:'#4a8aa8',edgeOutline:'#071c31',floorOutline:'#071c31'}},
+    winter:{scene:{empty:'#eaf4fb',floor:'#d8e8f2',wood:'#b08a62',tile:'#8ec7d7',baseA:'#eaf4fb',baseB:'#dcebf5',baseStroke:'#b8d3e6',grid:'#a9cfe6',gridOpacity:.35,wallSide:'#f8fcff',wallTop:'#5f9ec9',outline:'#33556e',windowGlass:'#8fe8ff',windowFrame:'#ffffff',windowOverlay:'#c8f4ff',doorLeaf:'#c08b5b',doorFrame:'#ffffff',edgeWall:'#5f9ec9',edgeWindow:'#59c3e6',edgeDoor:'#c08b5b',noEdge:'#a8c7da',sky1:'#b8dcf2',sky2:'#e3f3fc',sky3:'#fff8ee',sun:true,clouds:true,sunColor:'#fff8d8',vignette:.16,grid2dBg:'#f7fbff',cellStroke:'#a9c9da',woodPattern:'#8f6a46',tilePattern:'#5d9aae',edgeOutline:'#33556e',floorOutline:'#33556e'}}
   };
   let currentStyle='city';
   let style=STYLES.city;

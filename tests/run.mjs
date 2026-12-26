@@ -49,7 +49,7 @@ async function download(buttonId) {
 const svgCount = (selector) => page.locator(selector).count();
 
 test('Editor boots with all tools', async () => {
-  eq(await page.locator('#style-picker option').count(), 4, 'style preset count');
+  eq(await page.locator('#style-picker option').count(), 8, 'style preset count');
   eq(await page.locator('#palette .tile-btn').count(), 11, 'palette tool count');
   eq(await page.locator('#grid2d rect').count(), 196, '2D grid cells');
   assert(await page.locator('#iso path').count() > 0, 'isometric preview rendered');
@@ -167,6 +167,21 @@ test('Style picker switches presets and round-trips through JSON', async () => {
   eq(await page.locator('#iso .wall-top').getAttribute('fill'), '#6bbfa5', 'sims wall top');
   const accent = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--accent').trim());
   eq(accent, '#58b895', 'sims UI accent');
+});
+
+test('Additional style presets render', async () => {
+  await loadExample();
+  const expected = { medieval: '#7a4a2b', cyberpunk: '#00d9ff', blueprint: '#e8f7ff', winter: '#5f9ec9' };
+  for (const [key, fill] of Object.entries(expected)) {
+    await page.locator('#style-picker').selectOption(key);
+    await page.waitForTimeout(80);
+    eq((await getData()).style, key, key + ' selected');
+    eq(await page.locator('#iso .wall-top').getAttribute('fill'), fill, key + ' wall top');
+  }
+  await page.locator('#style-picker').selectOption('winter');
+  await page.waitForTimeout(80);
+  const accent = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--accent').trim());
+  eq(accent, '#3d9bc5', 'winter UI accent');
 });
 
 test('View rotation and wall thickness', async () => {
