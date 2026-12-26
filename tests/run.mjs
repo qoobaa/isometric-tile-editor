@@ -109,11 +109,25 @@ test('Door leaves render behind wall occlusion', async () => {
   const order = await page.evaluate(() => {
     const paths = [...document.querySelectorAll('#iso path')];
     const top = paths.find(el => el.getAttribute('fill') === '#d6dee6');
-    const doors = paths.filter(el => el.getAttribute('fill') === '#b08968' && el.getAttribute('stroke') === '#5a3f2a');
+    const doors = paths.filter(el => el.getAttribute('fill') === '#c49a6b' && el.getAttribute('stroke') === '#4a2f1a');
     return { topIndex: paths.indexOf(top), doorIndex: doors.length ? paths.indexOf(doors[0]) : -1, doors: doors.length };
   });
   assert(order.doors === 7, 'seven door leaves');
   assert(order.doorIndex >= 0 && order.topIndex > order.doorIndex, 'door leaves drawn before wall tops');
+});
+
+test('Door frames and handles stay visible over walls', async () => {
+  await loadExample();
+  const order = await page.evaluate(() => {
+    const paths = [...document.querySelectorAll('#iso path')];
+    const top = paths.find(el => el.getAttribute('fill') === '#d6dee6');
+    const frames = [...document.querySelectorAll('#iso .door-frame')];
+    const handles = [...document.querySelectorAll('#iso .door-handle')];
+    return { topIndex: paths.indexOf(top), frameIndex: frames.length ? paths.indexOf(frames[0]) : -1, frames: frames.length, handles: handles.length };
+  });
+  eq(order.frames, 7, 'seven door frames');
+  eq(order.handles, 7, 'seven door handles');
+  assert(order.frameIndex > order.topIndex, 'door frames drawn after wall tops');
 });
 
 test('View rotation and wall thickness', async () => {

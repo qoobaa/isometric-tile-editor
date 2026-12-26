@@ -298,7 +298,22 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     const longFaces=horizontal?['N','S']:['E','W'];
     const visibleLong=longFaces.find(s=>vis.includes(s)); if(!visibleLong) return;
     const dp=edgeOpeningPoints(visibleLong,x0,y0,x1,y1,0.02,DOOR_H-0.03);
-    el('path',{d:polyD(dp),fill:'#b08968',stroke:'#5a3f2a','stroke-width':.9},parent);
+    el('path',{d:polyD(dp),fill:'#c49a6b',stroke:'#4a2f1a','stroke-width':.9},parent);
+  }
+  function drawDoorMarker(parent,kind,row,col,vis){
+    let x0,x1,y0,y1,horizontal;
+    if(kind==='h'){ horizontal=true; const y=BASE_Y+ROWS-row; x0=BASE_X+col; x1=x0+1; y0=y-edgeT/2; y1=y+edgeT/2; }
+    else { horizontal=false; const x=BASE_X+col; const yb=BASE_Y+ROWS-row; y0=yb-1; y1=yb; x0=x-edgeT/2; x1=x+edgeT/2; }
+    const longFaces=horizontal?['N','S']:['E','W'];
+    const visibleLong=longFaces.find(s=>vis.includes(s)); if(!visibleLong) return;
+    const frame=edgeOpeningPoints(visibleLong,x0,y0,x1,y1,0,DOOR_H);
+    el('path',{d:polyD(frame),fill:'none',stroke:'#0e141b','stroke-width':3.2,'stroke-linejoin':'round'},parent);
+    el('path',{d:polyD(frame),fill:'none',stroke:'#ffd166','stroke-width':1.8,'stroke-linejoin':'round',class:'door-frame'},parent);
+    let hx,hy;
+    if(horizontal){ hx=x0+0.66; hy=visibleLong==='N'?y1:y0; }
+    else { hx=visibleLong==='E'?x1:x0; hy=y0+0.66; }
+    const hp=iso(hx,hy,DOOR_H*0.45);
+    el('circle',{cx:f(hp[0]),cy:f(hp[1]),r:2.6,fill:'#ffd166',stroke:'#0e141b','stroke-width':.8,class:'door-handle'},parent);
   }
   function renderIso(){
     const svg=document.getElementById('iso'); svg.replaceChildren();
@@ -341,6 +356,9 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     if(DOOR_H>WIN_HEAD) drawBand(wallG,noDoorD,WIN_HEAD,DOOR_H);
     if(WALL_H>DOOR_H) drawBand(wallG,fullD,DOOR_H,WALL_H);
     drawFootprint(wallG,fullD,WALL_H,'#d6dee6','#0e141b',1.3);
+    const markerG=el('g',{},svg);
+    for(let row=0;row<=ROWS;row++) for(let col=0;col<COLS;col++) if(hEdges[row][col]===3) drawDoorMarker(markerG,'h',row,col,vis);
+    for(let row=0;row<ROWS;row++) for(let col=0;col<=COLS;col++) if(vEdges[row][col]===3) drawDoorMarker(markerG,'v',row,col,vis);
     el('rect',{x:0,y:0,width:1440,height:900,fill:'url(#vig)','pointer-events':'none'},svg);
   }
   function render2D(){
