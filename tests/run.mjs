@@ -97,6 +97,13 @@ test('2D grid shows window edges', async () => {
   eq(await svgCount('#grid2d line[stroke="#7cc4d6"]'), 2, 'two 2D window edges');
 });
 
+test('Wall tops are one merged footprint', async () => {
+  await setTool('wallaround'); await clickCell(7, 7);
+  eq(await page.locator('#iso path[fill="#d6dee6"]').count(), 1, 'single merged wall top');
+  await loadExample();
+  eq(await page.locator('#iso path[fill="#d6dee6"]').count(), 1, 'single merged example wall top');
+});
+
 test('View rotation and wall thickness', async () => {
   await page.locator('#rotate-view').click();
   eq(await page.evaluate(() => window.__tileEditor.getViewRot()), 1, 'view rotated');

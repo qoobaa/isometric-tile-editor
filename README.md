@@ -6,6 +6,7 @@ A standalone, single-file browser editor for building isometric tile maps.
 
 - 15 × 13 grid of 1 m floor tiles
 - thin walls on tile edges, not full wall tiles
+- wall edges are unioned into one footprint, so corners render as merged walls rather than overlapping boxes
 - floor types: Empty, Floor, Wood, Tile
 - edge tools: Wall, Window, Double window, Door, No edge
 - double windows: two adjacent window edges merge into one wide window with a central mullion
@@ -23,7 +24,7 @@ https://kubakuzma.com/isometric-tile-editor/
 
 ## Files
 
-- `index.html` — the complete editor (HTML + CSS + JavaScript, no external dependencies).
+- `index.html` — the complete editor (HTML + CSS + JavaScript, no external runtime requests; the wall union uses an embedded copy of polygon-clipping, MIT).
 - `preview.png` — screenshot of the editor.
 - `.nojekyll` — keeps GitHub Pages from running Jekyll.
 
@@ -57,5 +58,7 @@ npm run serve
 ```
 
 GitHub Actions runs the same suite on every push and pull request (`.github/workflows/tests.yml`).
+
+Wall geometry is unioned with an embedded copy of polygon-clipping (MIT) — see `vendor/polygon-clipping.LICENSE.md`.
 
 The editor exposes a small `window.__tileEditor` hook used by the tests and integrations: `getData()`, `loadData()`, `setTool()`, `paint()`, `undo()`, `clear()`, `loadDemo()`, `rotateView()`, `setViewRot()`, `setWallThickness()` and `serializeSvg()`.
