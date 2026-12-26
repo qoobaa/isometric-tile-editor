@@ -104,6 +104,18 @@ test('Wall tops are one merged footprint', async () => {
   eq(await page.locator('#iso path[fill="#d6dee6"]').count(), 1, 'single merged example wall top');
 });
 
+test('Door leaves render behind wall occlusion', async () => {
+  await loadExample();
+  const order = await page.evaluate(() => {
+    const paths = [...document.querySelectorAll('#iso path')];
+    const top = paths.find(el => el.getAttribute('fill') === '#d6dee6');
+    const doors = paths.filter(el => el.getAttribute('fill') === '#b08968' && el.getAttribute('stroke') === '#5a3f2a');
+    return { topIndex: paths.indexOf(top), doorIndex: doors.length ? paths.indexOf(doors[0]) : -1, doors: doors.length };
+  });
+  assert(order.doors === 7, 'seven door leaves');
+  assert(order.doorIndex >= 0 && order.topIndex > order.doorIndex, 'door leaves drawn before wall tops');
+});
+
 test('View rotation and wall thickness', async () => {
   await page.locator('#rotate-view').click();
   eq(await page.evaluate(() => window.__tileEditor.getViewRot()), 1, 'view rotated');
