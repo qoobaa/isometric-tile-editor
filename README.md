@@ -8,6 +8,7 @@ A standalone, single-file browser editor for building isometric tile maps.
 - thin walls on tile edges, not full wall tiles
 - wall edges are unioned into one footprint, so corners render as merged walls rather than overlapping boxes
 - door leaves are correctly occluded by walls, while bright door frames and handles are drawn as an overlay so every door stays visible
+- window panes are correctly occluded, while bright window frames and glass overlays are drawn after walls so every window stays visible
 - floor types: Empty, Floor, Wood, Tile
 - edge tools: Wall, Window, Double window, Door, No edge
 - double windows: two adjacent window edges merge into one wide window with a central mullion

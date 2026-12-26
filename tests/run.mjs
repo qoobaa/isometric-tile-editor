@@ -130,6 +130,21 @@ test('Door frames and handles stay visible over walls', async () => {
   assert(order.frameIndex > order.topIndex, 'door frames drawn after wall tops');
 });
 
+test('Window frames and glass overlays stay visible over walls', async () => {
+  await loadExample();
+  const order = await page.evaluate(() => {
+    const paths = [...document.querySelectorAll('#iso path')];
+    const top = paths.find(el => el.getAttribute('fill') === '#d6dee6');
+    const frames = [...document.querySelectorAll('#iso .window-frame')];
+    const overlays = [...document.querySelectorAll('#iso .window-glass-overlay')];
+    return { topIndex: paths.indexOf(top), frameIndex: frames.length ? paths.indexOf(frames[0]) : -1, frames: frames.length, overlays: overlays.length, mullions: document.querySelectorAll('#iso .window-mullion-overlay').length };
+  });
+  eq(order.frames, 5, 'five window frames');
+  eq(order.overlays, 5, 'five window glass overlays');
+  eq(order.mullions, 3, 'three double-window mullions');
+  assert(order.frameIndex > order.topIndex, 'window frames drawn after wall tops');
+});
+
 test('View rotation and wall thickness', async () => {
   await page.locator('#rotate-view').click();
   eq(await page.evaluate(() => window.__tileEditor.getViewRot()), 1, 'view rotated');
