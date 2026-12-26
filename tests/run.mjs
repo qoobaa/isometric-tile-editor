@@ -99,17 +99,17 @@ test('2D grid shows window edges', async () => {
 
 test('Wall tops are one merged footprint', async () => {
   await setTool('wallaround'); await clickCell(7, 7);
-  eq(await page.locator('#iso path[fill="#d6dee6"]').count(), 1, 'single merged wall top');
+  eq(await page.locator('#iso .wall-top').count(), 1, 'single merged wall top');
   await loadExample();
-  eq(await page.locator('#iso path[fill="#d6dee6"]').count(), 1, 'single merged example wall top');
+  eq(await page.locator('#iso .wall-top').count(), 1, 'single merged example wall top');
 });
 
 test('Door leaves render behind wall occlusion', async () => {
   await loadExample();
   const order = await page.evaluate(() => {
     const paths = [...document.querySelectorAll('#iso path')];
-    const top = paths.find(el => el.getAttribute('fill') === '#d6dee6');
-    const doors = paths.filter(el => el.getAttribute('fill') === '#c49a6b' && el.getAttribute('stroke') === '#4a2f1a');
+    const top = paths.find(el => el.classList.contains('wall-top'));
+    const doors = paths.filter(el => el.classList.contains('door-leaf'));
     return { topIndex: paths.indexOf(top), doorIndex: doors.length ? paths.indexOf(doors[0]) : -1, doors: doors.length };
   });
   assert(order.doors === 7, 'seven door leaves');
@@ -120,7 +120,7 @@ test('Door frames and handles stay visible over walls', async () => {
   await loadExample();
   const order = await page.evaluate(() => {
     const paths = [...document.querySelectorAll('#iso path')];
-    const top = paths.find(el => el.getAttribute('fill') === '#d6dee6');
+    const top = paths.find(el => el.classList.contains('wall-top'));
     const frames = [...document.querySelectorAll('#iso .door-frame')];
     const handles = [...document.querySelectorAll('#iso .door-handle')];
     return { topIndex: paths.indexOf(top), frameIndex: frames.length ? paths.indexOf(frames[0]) : -1, frames: frames.length, handles: handles.length };
@@ -134,7 +134,7 @@ test('Window frames and glass overlays stay visible over walls', async () => {
   await loadExample();
   const order = await page.evaluate(() => {
     const paths = [...document.querySelectorAll('#iso path')];
-    const top = paths.find(el => el.getAttribute('fill') === '#d6dee6');
+    const top = paths.find(el => el.classList.contains('wall-top'));
     const frames = [...document.querySelectorAll('#iso .window-frame')];
     const overlays = [...document.querySelectorAll('#iso .window-glass-overlay')];
     return { topIndex: paths.indexOf(top), frameIndex: frames.length ? paths.indexOf(frames[0]) : -1, frames: frames.length, overlays: overlays.length, mullions: document.querySelectorAll('#iso .window-mullion-overlay').length };

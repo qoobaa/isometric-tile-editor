@@ -1,5 +1,7 @@
 # Isometric tile map editor
 
+A bright, city-builder-inspired isometric tile editor: grassy base, cream walls with terracotta tops, a sky background with sun and clouds, and warm cream panels.
+
 ![Isometric tile map editor](preview.png)
 
 A standalone, single-file browser editor for building isometric tile maps.
