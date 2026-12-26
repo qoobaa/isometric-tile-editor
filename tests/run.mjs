@@ -49,6 +49,7 @@ async function download(buttonId) {
 const svgCount = (selector) => page.locator(selector).count();
 
 test('Editor boots with all tools', async () => {
+  eq(await page.locator('#style-picker option').count(), 4, 'style preset count');
   eq(await page.locator('#palette .tile-btn').count(), 11, 'palette tool count');
   eq(await page.locator('#grid2d rect').count(), 196, '2D grid cells');
   assert(await page.locator('#iso path').count() > 0, 'isometric preview rendered');
@@ -143,6 +144,29 @@ test('Window frames and glass overlays stay visible over walls', async () => {
   eq(order.overlays, 5, 'five window glass overlays');
   eq(order.mullions, 3, 'three double-window mullions');
   assert(order.frameIndex > order.topIndex, 'window frames drawn after wall tops');
+});
+
+test('Style picker switches presets and round-trips through JSON', async () => {
+  await loadExample();
+  eq((await getData()).style, 'city', 'default style');
+  await page.locator('#style-picker').selectOption('fallout');
+  await page.waitForTimeout(100);
+  eq((await getData()).style, 'fallout', 'fallout selected');
+  eq(await page.locator('#iso .wall-top').getAttribute('fill'), '#b8a06a', 'fallout wall top');
+  const dl = await download('#save-json');
+  const saved = JSON.parse(dl.bytes.toString('utf8'));
+  eq(saved.style, 'fallout', 'style saved in JSON');
+  await page.locator('#style-picker').selectOption('modern');
+  await page.waitForTimeout(100);
+  eq(await page.locator('#iso .wall-top').getAttribute('fill'), '#d6dee6', 'modern wall top');
+  await page.locator('#load-json').setInputFiles(dl.path);
+  await page.waitForFunction(() => window.__tileEditor.getStyle() === 'fallout');
+  eq(await page.locator('#iso .wall-top').getAttribute('fill'), '#b8a06a', 'fallout restored from JSON');
+  await page.locator('#style-picker').selectOption('sims');
+  await page.waitForTimeout(100);
+  eq(await page.locator('#iso .wall-top').getAttribute('fill'), '#6bbfa5', 'sims wall top');
+  const accent = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--accent').trim());
+  eq(accent, '#58b895', 'sims UI accent');
 });
 
 test('View rotation and wall thickness', async () => {

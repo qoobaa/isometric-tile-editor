@@ -66,3 +66,17 @@ GitHub Actions runs the same suite on every push and pull request (`.github/work
 Wall geometry is unioned with an embedded copy of polygon-clipping (MIT) — see `vendor/polygon-clipping.LICENSE.md`.
 
 The editor exposes a small `window.__tileEditor` hook used by the tests and integrations: `getData()`, `loadData()`, `setTool()`, `paint()`, `undo()`, `clear()`, `loadDemo()`, `rotateView()`, `setViewRot()`, `setWallThickness()` and `serializeSvg()`.
+
+
+## Style presets
+
+Use the **Style** picker in the header before exporting. Each preset changes the map palette, sky/background, walls, windows, doors and the editor UI:
+
+- **City Builder** — bright grass, cream walls, terracotta tops, sky with sun and clouds
+- **Sims** — soft pastel sky, cream walls, mint tops, white frames
+- **Fallout** — dark olive/rust, muted floors, warm amber accents
+- **Modern** — dark slate, teal glass, light grey wall tops
+
+![City Builder, Sims, Fallout and Modern styles](styles.png)
+
+The selected style is stored in JSON as `style` and is used by the SVG and PNG exports. Loading a JSON that contains a style restores it; JSON without a `style` keeps the current selection.
