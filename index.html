@@ -383,7 +383,7 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
   }
   gridSvg.addEventListener('pointerdown',e=>{
     const cell=cellFromEvent(e); if(!cell) return;
-    pushUndo(); painting=true; gridSvg.setPointerCapture(e.pointerId);
+    pushUndo(); painting=true; try{ gridSvg.setPointerCapture(e.pointerId); }catch(_){}
     if(applyTool(cell.col,cell.row,cell.lx,cell.ly)) renderAll();
     e.preventDefault();
   });
@@ -395,12 +395,12 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
   function endPaint(e){ if(painting){ painting=false; try{gridSvg.releasePointerCapture(e.pointerId)}catch(_){} } }
   gridSvg.addEventListener('pointerup',endPaint); gridSvg.addEventListener('pointercancel',endPaint);
   // tools
-  document.getElementById('rotate-view').addEventListener('click',()=>{ viewRot=(viewRot+1)%4; renderIso(); updateUI(); });
-  document.getElementById('wall-thickness').addEventListener('change',e=>{ let v=parseFloat(e.target.value); if(!Number.isFinite(v)) return; edgeT=Math.min(0.3,Math.max(0.08,v)); e.target.value=edgeT; renderIso(); });
-  document.getElementById('undo').addEventListener('click',()=>{ if(!undoStack.length) return; restoreState(undoStack.pop()); renderAll(); });
-  document.getElementById('clear').addEventListener('click',()=>{ if(!confirm('Clear the whole grid?')) return; pushUndo(); cells=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>({type:'empty'}))); hEdges=Array.from({length:ROWS+1},()=>Array.from({length:COLS},()=>0)); vEdges=Array.from({length:ROWS},()=>Array.from({length:COLS+1},()=>0)); renderAll(); });
-  document.getElementById('fill-floor').addEventListener('click',()=>{ pushUndo(); for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(cells[r][c].type==='empty') cells[r][c].type='floor'; renderAll(); });
-  document.getElementById('load-demo').addEventListener('click',()=>{
+  function rotateViewAction(){ viewRot=(viewRot+1)%4; renderIso(); updateUI(); }
+  function setWallThickness(v){ let n=parseFloat(v); if(!Number.isFinite(n)) return; edgeT=Math.min(0.3,Math.max(0.08,n)); const wt=document.getElementById('wall-thickness'); if(wt) wt.value=edgeT; renderIso(); }
+  function undoAction(){ if(!undoStack.length) return false; restoreState(undoStack.pop()); renderAll(); return true; }
+  function clearGrid(){ pushUndo(); cells=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>({type:'empty'}))); hEdges=Array.from({length:ROWS+1},()=>Array.from({length:COLS},()=>0)); vEdges=Array.from({length:ROWS},()=>Array.from({length:COLS+1},()=>0)); renderAll(); }
+  function fillFloorAction(){ pushUndo(); for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(cells[r][c].type==='empty') cells[r][c].type='floor'; renderAll(); }
+  function loadDemoGrid(){
     pushUndo();
     cells=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>({type:'empty'})));
     hEdges=Array.from({length:ROWS+1},()=>Array.from({length:COLS},()=>0));
@@ -410,26 +410,36 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     for(let r=5;r<=8;r++){ vEdges[r][5]=1; vEdges[r][10]=1; }
     hEdges[5][6]=2; hEdges[5][7]=2; vEdges[6][10]=2; hEdges[9][7]=3; vEdges[7][5]=3;
     renderAll(); toast('Demo loaded');
-  });
+  }
+  document.getElementById('rotate-view').addEventListener('click', rotateViewAction);
+  document.getElementById('wall-thickness').addEventListener('change',e=>setWallThickness(e.target.value));
+  document.getElementById('undo').addEventListener('click',()=>{ undoAction(); });
+  document.getElementById('clear').addEventListener('click',()=>{ if(!confirm('Clear the whole grid?')) return; clearGrid(); });
+  document.getElementById('fill-floor').addEventListener('click', fillFloorAction);
+  document.getElementById('load-demo').addEventListener('click', loadDemoGrid);
   // save / load
   function downloadBlob(blob,filename){ const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); }
   function downloadText(text,filename,type){ downloadBlob(new Blob([text],{type:type||'text/plain'}),filename); }
   function serializeIso(){ return new XMLSerializer().serializeToString(document.getElementById('iso').cloneNode(true)); }
+  function getData(){ return {version:2,cols:COLS,rows:ROWS,tileSize:1,origin:{x:BASE_X,y:BASE_Y},edgeThickness:edgeT,viewRot,cells:cells.map(r=>r.map(c=>c.type)),hEdges:hEdges.map(r=>r.slice()),vEdges:vEdges.map(r=>r.slice())}; }
+  function loadDataObject(d){
+    if(!Array.isArray(d.cells)||d.cells.length!==ROWS||!Array.isArray(d.cells[0])||d.cells[0].length!==COLS) throw new Error('Expected a 15 × 13 grid');
+    if(!Array.isArray(d.hEdges)||d.hEdges.length!==ROWS+1||!d.hEdges.every(r=>Array.isArray(r)&&r.length===COLS)) throw new Error('Missing horizontal edge data');
+    if(!Array.isArray(d.vEdges)||d.vEdges.length!==ROWS||!d.vEdges.every(r=>Array.isArray(r)&&r.length===COLS+1)) throw new Error('Missing vertical edge data');
+    cells=d.cells.map(row=>row.map(t=>({type:FLOORS[t]?t:'empty'})));
+    hEdges=d.hEdges.map(row=>row.map(v=>Number(v)||0));
+    vEdges=d.vEdges.map(row=>row.map(v=>Number(v)||0));
+    if(Number.isFinite(Number(d.edgeThickness))) edgeT=Math.min(0.3,Math.max(0.08,Number(d.edgeThickness)));
+    if(Number.isInteger(d.viewRot)) viewRot=((d.viewRot%4)+4)%4;
+    renderAll();
+  }
   document.getElementById('save-svg').addEventListener('click',()=>{ downloadText(serializeIso(),'tile-map.svg','image/svg+xml'); toast('SVG saved'); });
-  document.getElementById('save-json').addEventListener('click',()=>{ const data={version:2,cols:COLS,rows:ROWS,tileSize:1,origin:{x:BASE_X,y:BASE_Y},edgeThickness:edgeT,viewRot,cells:cells.map(r=>r.map(c=>c.type)),hEdges,vEdges}; downloadText(JSON.stringify(data,null,2),'tile-map.json','application/json'); toast('JSON saved'); });
+  document.getElementById('save-json').addEventListener('click',()=>{ downloadText(JSON.stringify(getData(),null,2),'tile-map.json','application/json'); toast('JSON saved'); });
   document.getElementById('load-json').addEventListener('change',async e=>{
     const file=e.target.files&&e.target.files[0]; if(!file) return;
     try{
       const d=JSON.parse(await file.text());
-      if(!Array.isArray(d.cells)||d.cells.length!==ROWS||!Array.isArray(d.cells[0])||d.cells[0].length!==COLS) throw new Error('Expected a 15 × 13 grid');
-      if(!Array.isArray(d.hEdges)||d.hEdges.length!==ROWS+1||!Array.isArray(d.vEdges)||d.vEdges.length!==ROWS) throw new Error('Missing edge data');
-      pushUndo();
-      cells=d.cells.map(row=>row.map(t=>({type:FLOORS[t]?t:'empty'})));
-      hEdges=d.hEdges.map(row=>row.map(v=>Number(v)||0));
-      vEdges=d.vEdges.map(row=>row.map(v=>Number(v)||0));
-      if(Number.isFinite(Number(d.edgeThickness))) edgeT=Math.min(0.3,Math.max(0.08,Number(d.edgeThickness)));
-      if(Number.isInteger(d.viewRot)) viewRot=((d.viewRot%4)+4)%4;
-      renderAll(); toast('JSON loaded');
+      pushUndo(); loadDataObject(d); toast('JSON loaded');
     }catch(err){ toast('Could not load JSON: '+err.message); }
     e.target.value='';
   });
@@ -440,6 +450,23 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     img.src=url;
   });
   renderAll();
+  // Small public hook for the in-browser test suite and integrations.
+  window.__tileEditor = {
+    ready: true,
+    getData,
+    loadData(d){ pushUndo(); loadDataObject(d); return true; },
+    setTool(id){ if(!TOOLS.some(t=>t.id===id)) return false; selectedTool=id; updateUI(); return true; },
+    getTool(){ return selectedTool; },
+    paint(col,row,fx=0.5,fy=0.5){ if(col<0||col>=COLS||row<0||row>=ROWS) return false; pushUndo(); const ch=applyTool(col,row,Math.max(0,Math.min(1,fx))*44,Math.max(0,Math.min(1,fy))*44); if(ch) renderAll(); return ch; },
+    undo: undoAction,
+    clear: clearGrid,
+    loadDemo: loadDemoGrid,
+    rotateView: rotateViewAction,
+    setViewRot(v){ viewRot=((Math.trunc(v)%4)+4)%4; renderIso(); updateUI(); return viewRot; },
+    getViewRot(){ return viewRot; },
+    setWallThickness,
+    serializeSvg(){ return serializeIso(); }
+  };
 })();
 </script>
 

@@ -1,0 +1,13 @@
+{
+  "name": "isometric-tile-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone isometric tile map editor with thin edge walls, windows and doors.",
+  "scripts": {
+    "test": "node tests/run.mjs",
+    "serve": "node tests/serve.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

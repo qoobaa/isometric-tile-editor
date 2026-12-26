@@ -35,3 +35,27 @@ Download [`examples/m6-plan.json`](examples/m6-plan.json), open the editor and u
 This is the corrected 1 m tile layout of the initial M6 plan: room floors, edge walls, mapped doors and windows. Edit the walls/doors/windows in the editor as needed.
 
 ![M6 plan imported into the tile editor](examples/m6-plan-preview.png)
+
+
+## Tests
+
+The repo has a Node/Playwright test script — no browser test page or server-side test runner.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+`npm test` starts a temporary local static server, opens the editor in headless Chromium, runs the suite and exits non-zero on failure. It covers editor boot, pointer painting, walls/windows/doors, thin wall edges, double windows, 2D window visibility, view rotation, wall thickness, the demo layout, corrected M6 JSON import, JSON/SVG/PNG downloads, palette selection, clear and fill.
+
+To use the editor locally, run:
+
+```bash
+npm run serve
+# http://127.0.0.1:4173/
+```
+
+GitHub Actions runs the same suite on every push and pull request (`.github/workflows/tests.yml`).
+
+The editor exposes a small `window.__tileEditor` hook used by the tests and integrations: `getData()`, `loadData()`, `setTool()`, `paint()`, `undo()`, `clear()`, `loadDemo()`, `rotateView()`, `setViewRot()`, `setWallThickness()` and `serializeSvg()`.
