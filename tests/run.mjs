@@ -221,6 +221,28 @@ test('Imports the corrected M6 JSON through the file input', async () => {
   eq(await svgCount('#iso path[fill="#7cc4d6"]'), 5, 'merged glass runs');
 });
 
+test('Imports the attic unit 7 JSON', async () => {
+  await page.locator('#load-json').setInputFiles(path.resolve('examples/attic-unit7.json'));
+  await page.waitForFunction(() => window.__tileEditor.getData().cells[8][1] === 'floor');
+  const d = await getData();
+  eq(d.cells.length, 13, 'attic rows'); eq(d.cells[0].length, 15, 'attic cols');
+  eq(d.cells[8][1], 'floor', 'stair cell'); eq(d.cells[3][4], 'wood', 'main room'); eq(d.cells[4][1], 'tile', 'small room');
+  eq(d.hEdges[3][6], 2, 'main north window'); eq(d.vEdges[4][4], 3, 'door to main');
+  eq(await page.locator('#iso .wall-top').count(), 1, 'merged attic wall top');
+});
+
+test('Importer accepts a transposed grid', async () => {
+  const example = JSON.parse(fs.readFileSync(examplePath, 'utf8'));
+  const tr = m => m[0].map((_, c) => m.map(row => row[c]));
+  const transposed = { ...example, cells: tr(example.cells), hEdges: tr(example.vEdges), vEdges: tr(example.hEdges) };
+  await page.evaluate(data => window.__tileEditor.loadData(data), transposed);
+  await page.waitForFunction(() => window.__tileEditor.getData().cells[2][3] === 'tile');
+  const d = await getData();
+  eq(d.cells.length, 13, 'transposed rows'); eq(d.cells[0].length, 15, 'transposed cols');
+  eq(d.hEdges[2][3], 2, 'transposed horizontal edge'); eq(d.vEdges[2][9], 3, 'transposed vertical edge');
+  eq(await page.locator('#iso .wall-top').count(), 1, 'merged wall top');
+});
+
 test('Saves JSON download', async () => {
   await loadExample();
   const dl = await download('#save-json');

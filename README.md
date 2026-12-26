@@ -42,6 +42,25 @@ This is the corrected 1 m tile layout of the initial M6 plan: room floors, edge 
 ![M6 plan imported into the tile editor](examples/m6-plan-preview.png)
 
 
+## Attic unit 7 example
+
+Download [`examples/attic-unit7.json`](examples/attic-unit7.json), open the editor and use **Load JSON**.
+
+This is the easy first-pass attic map on the same 15 × 13 grid:
+
+- main room 7-0.03: **wood** floor
+- small rooms 7-0.01 and 7-0.02: **tile** floor
+- stair footprint from the plan: **floor** tiles
+- 3 doors and 7 windows (5 window runs including two double windows)
+
+The sloped roof, roof windows, columns and insulation are not modelled yet. This is a floor-plan approximation; edit it in the editor as needed.
+
+![Attic unit 7 tile map](examples/attic-unit7-preview.png)
+
+The importer also accepts a transposed grid (15 rows × 13 columns) and will transpose it automatically. If a JSON still fails, the error now reports the actual grid dimensions.
+
+
+
 ## Tests
 
 The repo has a Node/Playwright test script — no browser test page or server-side test runner.

@@ -257,6 +257,7 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
   };
   let currentStyle='city';
   let style=STYLES.city;
+  let lastLoadTransposed=false;
   let cells=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>({type:'empty'})));
   let hEdges=Array.from({length:ROWS+1},()=>Array.from({length:COLS},()=>0));
   let vEdges=Array.from({length:ROWS},()=>Array.from({length:COLS+1},()=>0));
@@ -669,9 +670,16 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
   function serializeIso(){ return new XMLSerializer().serializeToString(document.getElementById('iso').cloneNode(true)); }
   function getData(){ return {version:2,cols:COLS,rows:ROWS,tileSize:1,origin:{x:BASE_X,y:BASE_Y},edgeThickness:edgeT,viewRot,style:currentStyle,cells:cells.map(r=>r.map(c=>c.type)),hEdges:hEdges.map(r=>r.slice()),vEdges:vEdges.map(r=>r.slice())}; }
   function loadDataObject(d){
-    if(!Array.isArray(d.cells)||d.cells.length!==ROWS||!Array.isArray(d.cells[0])||d.cells[0].length!==COLS) throw new Error('Expected a 15 × 13 grid');
+    let transposed=false;
+    if(Array.isArray(d.cells)&&d.cells.length===COLS&&Array.isArray(d.cells[0])&&d.cells[0].length===ROWS&&Array.isArray(d.hEdges)&&Array.isArray(d.vEdges)){
+      const c=d.cells, he=d.hEdges, ve=d.vEdges;
+      d={...d,cells:c[0].map((_,col)=>c.map(row=>row[col])),hEdges:ve[0].map((_,col)=>ve.map(row=>row[col])),vEdges:he[0].map((_,col)=>he.map(row=>row[col]))};
+      transposed=true;
+    }
+    if(!Array.isArray(d.cells)||d.cells.length!==ROWS||!Array.isArray(d.cells[0])||d.cells[0].length!==COLS) throw new Error('Expected a 15 × 13 grid, got '+(d.cells&&d.cells.length?d.cells.length+' × '+(d.cells[0]&&d.cells[0].length):'missing'));
     if(!Array.isArray(d.hEdges)||d.hEdges.length!==ROWS+1||!d.hEdges.every(r=>Array.isArray(r)&&r.length===COLS)) throw new Error('Missing horizontal edge data');
     if(!Array.isArray(d.vEdges)||d.vEdges.length!==ROWS||!d.vEdges.every(r=>Array.isArray(r)&&r.length===COLS+1)) throw new Error('Missing vertical edge data');
+    lastLoadTransposed=transposed;
     cells=d.cells.map(row=>row.map(t=>({type:FLOORS[t]?t:'empty'})));
     hEdges=d.hEdges.map(row=>row.map(v=>Number(v)||0));
     vEdges=d.vEdges.map(row=>row.map(v=>Number(v)||0));
@@ -686,7 +694,7 @@ main{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;a
     const file=e.target.files&&e.target.files[0]; if(!file) return;
     try{
       const d=JSON.parse(await file.text());
-      pushUndo(); loadDataObject(d); toast('JSON loaded');
+      pushUndo(); loadDataObject(d); toast(lastLoadTransposed?'JSON loaded (transposed grid)':'JSON loaded');
     }catch(err){ toast('Could not load JSON: '+err.message); }
     e.target.value='';
   });
